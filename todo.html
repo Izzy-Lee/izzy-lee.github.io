@@ -253,19 +253,19 @@
       <div class="mark">✓</div>
       <div>
         <h1>이메일 할 일</h1>
-        <p class="sub">최근 2주(11/19 ~ 12/3) 처리 필요 7건 · 처리 완료 1건</p>
+        <p class="sub">최근 2주(11/20 ~ 12/3) 처리 필요 6건 · 처리 완료 2건</p>
       </div>
     </div>
-    <div class="stamp"><b>2026-12-03 20:00</b> 기준</div>
+    <div class="stamp"><b>2026-12-03 22:00</b> 기준</div>
   </div>
   <div class="wrap bar-row">
     <div class="bar"><i id="bar"></i></div>
     <span class="count" id="count"><b>0</b> / 8 완료</span>
     <span class="spacer"></span>
     <div class="filters" role="group" aria-label="보기 탭">
-      <button type="button" data-filter="todo" aria-pressed="true">할 일 <b class="cnt">7</b></button>
+      <button type="button" data-filter="todo" aria-pressed="true">할 일 <b class="cnt">6</b></button>
       <button type="button" data-filter="hold" aria-pressed="false">보류 <b class="cnt">0</b></button>
-      <button type="button" data-filter="done" aria-pressed="false">완료 <b class="cnt">1</b></button>
+      <button type="button" data-filter="done" aria-pressed="false">완료 <b class="cnt">2</b></button>
       <button type="button" data-filter="all" aria-pressed="false">전체 <b class="cnt">8</b></button>
     </div>
     <button class="reset" id="reset" type="button">상태 초기화</button>
@@ -339,7 +339,7 @@
       <span class="dot tomorrow"></span>
       <h2>내일 · 12월 4일 (금)</h2>
       <span class="line"></span>
-      <span class="n">3건</span>
+      <span class="n">2건</span>
     </div>
 
     <article class="card" data-p="tomorrow" data-id="itc">
@@ -390,30 +390,6 @@
       </div>
     </article>
 
-    <article class="card" data-p="tomorrow" data-id="wadiz">
-      <div class="body">
-        <div class="head">
-          <span class="badge tomorrow">내일 10:00 통화 제안</span>
-          <span class="due">12/3 18:39 수신 · 회신 도착</span>
-          <div class="state-actions" role="group" aria-label="상태 변경">
-            <button class="st" type="button" data-act="hold" aria-pressed="false" title="보류로 표시"><span class="ico">⏸</span>보류</button>
-            <button class="st" type="button" data-act="done" aria-pressed="false" title="완료로 표시"><span class="ico">✓</span>완료</button>
-          </div>
-        </div>
-        <h3 class="title"><span class="who">와디즈 유소현 PD —</span> 12월 기프트위크·PD 컨설팅 유선 미팅</h3>
-        <div class="meta">
-          <span><span class="k">발신</span>유소현 &lt;<a href="mailto:sohyun.yoo@wadiz.kr">sohyun.yoo@wadiz.kr</a>&gt;</span>
-          <span><span class="k">연락처</span><a href="tel:010-9275-0565">010-9275-0565</a></span>
-        </div>
-        <p class="note">18:37 회신 발송 → 18:39 <b>“내일(12/4) 오전 10시 유선 미팅 가능하실까요?”</b> 회신 도착. 시간 확정 답장 후 통화.</p>
-        <div class="acts">
-          <a class="btn primary" href="mailto:sohyun.yoo@wadiz.kr?subject=Re%3A%20%EC%99%80%EB%94%94%EC%A6%88%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20%ED%98%91%EB%A0%A5%20%EC%A0%9C%EC%95%88%EB%93%9C%EB%A6%BD%EB%8B%88%EB%8B%A4.">✉️ 시간 확정 회신</a>
-          <a class="btn call" href="tel:010-9275-0565">📞 010-9275-0565 전화</a>
-          <a class="btn mail" href="https://mail.naver.com/v2/folders/0/all" target="_blank" rel="noopener">📧 네이버 메일 보기</a>
-          <button class="btn copy" type="button" data-copy="유소현">🔍 검색어 복사</button>
-        </div>
-      </div>
-    </article>
   </section>
 
   <!-- ───────── 다음 주 이후 ───────── -->
@@ -479,8 +455,32 @@
       <span class="dot done"></span>
       <h2>처리 완료</h2>
       <span class="line"></span>
-      <span class="n">1건</span>
+      <span class="n">2건</span>
     </div>
+
+    <article class="card" data-p="done" data-id="wadiz">
+      <div class="body">
+        <div class="head">
+          <span class="badge done">회신 완료</span>
+          <span class="due">12/3 21:05 회신 → 12/4 10:00 유선 미팅 확정</span>
+          <div class="state-actions" role="group" aria-label="상태 변경">
+            <button class="st" type="button" data-act="hold" aria-pressed="false" title="보류로 표시"><span class="ico">⏸</span>보류</button>
+            <button class="st" type="button" data-act="done" aria-pressed="false" title="완료로 표시"><span class="ico">✓</span>완료</button>
+          </div>
+        </div>
+        <h3 class="title"><span class="who">와디즈 유소현 PD —</span> 12월 기프트위크·PD 컨설팅 유선 미팅</h3>
+        <div class="meta">
+          <span><span class="k">상대</span>유소현 &lt;<a href="mailto:sohyun.yoo@wadiz.kr">sohyun.yoo@wadiz.kr</a>&gt;</span>
+          <span><span class="k">연락처</span><a href="tel:010-9275-0565">010-9275-0565</a></span>
+        </div>
+        <p class="note">21:05 “오전 10시 가능합니다!!!” 회신 발송 후 21:17 유소현 PD <b>“넵 내일 연락드리겠습니다!”</b> 확인 완료.</p>
+        <div class="acts">
+          <a class="btn call" href="tel:010-9275-0565">📞 010-9275-0565 전화</a>
+          <a class="btn mail" href="https://mail.naver.com/v2/folders/0/all" target="_blank" rel="noopener">📧 네이버 메일 보기</a>
+          <button class="btn copy" type="button" data-copy="유소현">🔍 검색어 복사</button>
+        </div>
+      </div>
+    </article>
 
     <article class="card" data-p="done" data-id="msnet">
       <div class="body">
