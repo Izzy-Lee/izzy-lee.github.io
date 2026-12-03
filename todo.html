@@ -138,6 +138,8 @@
   }
   .tick input:checked + .box{background:var(--done);border-color:var(--done)}
   .tick input:checked + .box::after{opacity:1;transform:rotate(-45deg) scale(1)}
+  .tick .box.box-done{background:var(--done);border-color:var(--done)}
+  .tick .box.box-done::after{opacity:1;transform:rotate(-45deg) scale(1)}
   .tick input:focus-visible + .box{outline:2px solid var(--next);outline-offset:2px}
 
   .body{min-width:0}
@@ -426,9 +428,9 @@
     </div>
 
     <article class="card done-block" data-p="done">
-      <label class="tick" title="처리 완료">
-        <span class="box" style="background:var(--done);border-color:var(--done)"></span>
-      </label>
+      <span class="tick" title="처리 완료" aria-hidden="true">
+        <span class="box box-done"></span>
+      </span>
       <div class="body">
         <div class="head">
           <span class="badge done">발급 완료</span>
@@ -480,7 +482,7 @@
     var done = 0;
     cards.forEach(function(card){
       var box = card.querySelector('.tick input');
-      if (!box){ return; }
+      if (!box){ card.hidden = (filter === 'open'); return; }
       var on = !!state[box.getAttribute('data-id')];
       box.checked = on;
       card.classList.toggle('is-done', on);
