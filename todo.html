@@ -16,6 +16,7 @@
     --line:#e3e6ea;
     --today:#e5484d;
     --tomorrow:#d97706;
+    --hold:#d97706;
     --reply:#7c5cff;
     --next:#0b7fd4;
     --done:#2f9e6e;
@@ -74,17 +75,31 @@
   .stamp b{color:var(--ink);font-weight:700;letter-spacing:-.01em}
 
   .bar-row{display:flex;align-items:center;gap:14px;padding:0 0 16px;flex-wrap:wrap}
-  .bar{flex:1 1 180px;height:7px;border-radius:99px;background:var(--bg-2);overflow:hidden;min-width:120px}
+  .bar{flex:1 1 140px;height:7px;border-radius:99px;background:var(--bg-2);overflow:hidden;min-width:100px}
   .bar > i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2f9e6e,#4cc38a);transition:width .35s ease}
   .count{font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
   .count b{color:var(--ink)}
   .spacer{flex:1}
-  .filters{display:flex;gap:2px;background:var(--bg-2);padding:3px;border-radius:10px}
+
+  /* tabs */
+  .filters{
+    display:flex;gap:2px;background:var(--bg-2);padding:3px;border-radius:10px;
+    max-width:100%;overflow-x:auto;scrollbar-width:none;
+  }
+  .filters::-webkit-scrollbar{display:none}
   .filters button{
     appearance:none;border:0;background:transparent;color:var(--ink-3);
-    font:inherit;font-size:12px;font-weight:600;padding:5px 11px;border-radius:8px;cursor:pointer;
+    font:inherit;font-size:12px;font-weight:600;padding:5px 10px;border-radius:8px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:color .15s ease,background .15s ease;
   }
+  .filters button:hover{color:var(--ink-2)}
   .filters button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(16,24,40,.10)}
+  .filters button .cnt{
+    font-size:10.5px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.4;
+    min-width:19px;text-align:center;padding:1px 5px;border-radius:99px;
+    background:color-mix(in srgb,var(--ink-3) 18%,transparent);color:var(--ink-2);
+  }
+  .filters button[aria-pressed="true"] .cnt{background:var(--bg-2);color:var(--ink)}
   .reset{
     appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink-3);
     font:inherit;font-size:12px;font-weight:600;padding:6px 11px;border-radius:9px;cursor:pointer;
@@ -95,6 +110,7 @@
   main{padding:26px 0 80px}
   .group{margin:0 0 30px}
   .group + .group{margin-top:34px}
+  .group[hidden]{display:none}
   .group-head{display:flex;align-items:baseline;gap:10px;margin:0 2px 12px}
   .group-head h2{margin:0;font-size:14px;letter-spacing:-.01em}
   .group-head .line{flex:1;height:1px;background:var(--line)}
@@ -108,10 +124,10 @@
 
   /* ── card ── */
   .card{
-    position:relative;display:grid;grid-template-columns:auto 1fr;gap:14px;
+    position:relative;
     background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
     padding:18px 18px 16px;box-shadow:var(--shadow);
-    transition:opacity .2s ease,transform .2s ease,border-color .2s ease;
+    transition:border-color .2s ease;
   }
   .card + .card{margin-top:12px}
   .card::before{
@@ -124,23 +140,34 @@
   .card[data-p="next"]::before{background:var(--next)}
   .card[data-p="done"]::before{background:var(--done)}
   .card:hover{border-color:color-mix(in srgb, var(--line) 40%, var(--ink-3))}
+  .card[hidden]{display:none}
 
-  /* checkbox */
-  .tick{position:relative;flex:none;width:22px;height:22px;margin-top:1px;cursor:pointer}
-  .tick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-  .tick .box{
-    position:absolute;inset:0;border:1.8px solid #c8cdd6;border-radius:7px;background:var(--card);
-    transition:all .16s ease;display:grid;place-items:center;
+  /* 상태 버튼 · 보류 / 완료 */
+  .state-actions{display:flex;gap:6px;margin-left:auto;flex:none}
+  .st{
+    appearance:none;font-family:inherit;font-size:12px;font-weight:700;letter-spacing:-.01em;
+    display:inline-flex;align-items:center;gap:5px;
+    padding:5px 11px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--line);background:var(--card);color:var(--ink-3);
+    transition:all .15s ease;
   }
-  .tick .box::after{
-    content:"";width:11px;height:6px;border-left:2.2px solid #fff;border-bottom:2.2px solid #fff;
-    transform:rotate(-45deg) scale(.4);opacity:0;transition:all .16s ease;margin-top:-2px;
+  .st .ico{font-size:11px;line-height:1}
+  .st:hover{color:var(--ink);border-color:var(--ink-3)}
+  .st:focus-visible{outline:2px solid var(--next);outline-offset:2px}
+  .st[data-act="hold"][aria-pressed="true"]{
+    background:color-mix(in srgb,var(--hold) 15%,transparent);
+    border-color:color-mix(in srgb,var(--hold) 48%,transparent);
+    color:#9a5a00;
   }
-  .tick input:checked + .box{background:var(--done);border-color:var(--done)}
-  .tick input:checked + .box::after{opacity:1;transform:rotate(-45deg) scale(1)}
-  .tick .box.box-done{background:var(--done);border-color:var(--done)}
-  .tick .box.box-done::after{opacity:1;transform:rotate(-45deg) scale(1)}
-  .tick input:focus-visible + .box{outline:2px solid var(--next);outline-offset:2px}
+  .st[data-act="done"][aria-pressed="true"]{
+    background:color-mix(in srgb,var(--done) 16%,transparent);
+    border-color:color-mix(in srgb,var(--done) 48%,transparent);
+    color:#1d7a55;
+  }
+  @media (prefers-color-scheme: dark){
+    .st[data-act="hold"][aria-pressed="true"]{color:#f0b25a}
+    .st[data-act="done"][aria-pressed="true"]{color:#63d3a3}
+  }
 
   .body{min-width:0}
   .head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
@@ -186,12 +213,12 @@
   .btn.mail:hover{opacity:.92;border-color:#03c75a}
   .btn.copy{background:var(--bg-2);border-color:var(--line)}
 
-  /* done / filter states */
-  .card.is-done{opacity:.5}
-  .card.is-done .title{text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:var(--ink-3)}
-  .card.is-done .badge{filter:grayscale(.5)}
-  .card.done-block{opacity:.8}
-  .card[hidden]{display:none}
+  /* 빈 상태 */
+  .empty{
+    text-align:center;color:var(--ink-3);font-size:13.5px;
+    padding:44px 20px;border:1px dashed var(--line);border-radius:var(--radius);background:color-mix(in srgb,var(--card) 55%,transparent);
+  }
+  .empty[hidden]{display:none}
 
   .toast{
     position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);
@@ -209,9 +236,12 @@
     .head-in{flex-direction:column;gap:10px}
     .stamp{align-self:flex-start}
     .bar-row{gap:10px}
-    .filters{order:3}
-    .card{padding:16px 14px 14px;gap:12px}
+    .filters{order:3;width:100%}
+    .filters button{flex:1;justify-content:center}
+    .reset{order:4}
+    .card{padding:16px 14px 14px}
     h1{font-size:17px}
+    .st{padding:5px 9px;font-size:11.5px}
   }
 </style>
 </head>
@@ -223,21 +253,22 @@
       <div class="mark">✓</div>
       <div>
         <h1>이메일 할 일</h1>
-        <p class="sub">최근 2주(11/19 ~ 12/3) 처리 필요 메일 6건 · 처리 완료 1건</p>
+        <p class="sub">최근 2주(11/19 ~ 12/3) 처리 필요 6건 · 처리 완료 1건</p>
       </div>
     </div>
     <div class="stamp"><b>2026-12-03</b> 기준</div>
   </div>
   <div class="wrap bar-row">
     <div class="bar"><i id="bar"></i></div>
-    <span class="count" id="count"><b>0</b> / 6 완료</span>
+    <span class="count" id="count"><b>0</b> / 7 완료</span>
     <span class="spacer"></span>
-    <div class="filters" role="group" aria-label="보기 필터">
-      <button data-filter="all" aria-pressed="true">전체</button>
-      <button data-filter="open" aria-pressed="false">미완료</button>
-      <button data-filter="done" aria-pressed="false">완료</button>
+    <div class="filters" role="group" aria-label="보기 탭">
+      <button type="button" data-filter="todo" aria-pressed="true">할 일 <b class="cnt">6</b></button>
+      <button type="button" data-filter="hold" aria-pressed="false">보류 <b class="cnt">0</b></button>
+      <button type="button" data-filter="done" aria-pressed="false">완료 <b class="cnt">1</b></button>
+      <button type="button" data-filter="all" aria-pressed="false">전체 <b class="cnt">7</b></button>
     </div>
-    <button class="reset" id="reset">체크 초기화</button>
+    <button class="reset" id="reset" type="button">상태 초기화</button>
   </div>
 </header>
 
@@ -252,15 +283,15 @@
       <span class="n">2건</span>
     </div>
 
-    <article class="card" data-p="today">
-      <label class="tick" title="완료 체크">
-        <input type="checkbox" data-id="sgi" aria-label="SGI서울보증 통화 완료">
-        <span class="box"></span>
-      </label>
+    <article class="card" data-p="today" data-id="sgi">
       <div class="body">
         <div class="head">
           <span class="badge today">오늘 · 통화</span>
           <span class="due">12/3 14:29 수신</span>
+          <div class="state-actions" role="group" aria-label="상태 변경">
+            <button class="st" type="button" data-act="hold" aria-pressed="false" title="보류로 표시"><span class="ico">⏸</span>보류</button>
+            <button class="st" type="button" data-act="done" aria-pressed="false" title="완료로 표시"><span class="ico">✓</span>완료</button>
+          </div>
         </div>
         <h3 class="title">SGI서울보증 김소연 실장 통화/연락</h3>
         <div class="meta">
@@ -277,15 +308,15 @@
       </div>
     </article>
 
-    <article class="card" data-p="today">
-      <label class="tick" title="완료 체크">
-        <input type="checkbox" data-id="ohmy" aria-label="오마이컴퍼니 설문 완료">
-        <span class="box"></span>
-      </label>
+    <article class="card" data-p="today" data-id="ohmy">
       <div class="body">
         <div class="head">
           <span class="badge today">오늘 마감</span>
           <span class="due">12/3 마감 · 약 10~15분</span>
+          <div class="state-actions" role="group" aria-label="상태 변경">
+            <button class="st" type="button" data-act="hold" aria-pressed="false" title="보류로 표시"><span class="ico">⏸</span>보류</button>
+            <button class="st" type="button" data-act="done" aria-pressed="false" title="완료로 표시"><span class="ico">✓</span>완료</button>
+          </div>
         </div>
         <h3 class="title"><span class="who">오마이컴퍼니 김용옥 PM —</span> 소상공인 자금조달 지원 설문</h3>
         <div class="meta">
@@ -311,15 +342,15 @@
       <span class="n">3건</span>
     </div>
 
-    <article class="card" data-p="tomorrow">
-      <label class="tick" title="완료 체크">
-        <input type="checkbox" data-id="itc" aria-label="ITC 굿즈 공모전 자료 제출 완료">
-        <span class="box"></span>
-      </label>
+    <article class="card" data-p="tomorrow" data-id="itc">
       <div class="body">
         <div class="head">
           <span class="badge tomorrow">내일 마감</span>
           <span class="due">12/4(금)까지</span>
+          <div class="state-actions" role="group" aria-label="상태 변경">
+            <button class="st" type="button" data-act="hold" aria-pressed="false" title="보류로 표시"><span class="ico">⏸</span>보류</button>
+            <button class="st" type="button" data-act="done" aria-pressed="false" title="완료로 표시"><span class="ico">✓</span>완료</button>
+          </div>
         </div>
         <h3 class="title"><span class="who">인천교통공사 신찬울 대리 —</span> ITC 굿즈 공모전 온라인 시민투표 자료 제출</h3>
         <div class="meta">
@@ -335,15 +366,15 @@
       </div>
     </article>
 
-    <article class="card" data-p="tomorrow">
-      <label class="tick" title="완료 체크">
-        <input type="checkbox" data-id="ito" aria-label="인천관광기업지원센터 안내 확인 및 회신 완료">
-        <span class="box"></span>
-      </label>
+    <article class="card" data-p="tomorrow" data-id="ito">
       <div class="body">
         <div class="head">
           <span class="badge tomorrow">내일 안내 후 회신</span>
           <span class="due">12/4(금) 오전 안내문 확인 → 회신</span>
+          <div class="state-actions" role="group" aria-label="상태 변경">
+            <button class="st" type="button" data-act="hold" aria-pressed="false" title="보류로 표시"><span class="ico">⏸</span>보류</button>
+            <button class="st" type="button" data-act="done" aria-pressed="false" title="완료로 표시"><span class="ico">✓</span>완료</button>
+          </div>
         </div>
         <h3 class="title"><span class="who">인천관광기업지원센터 —</span> 2027 입주기업 발표심사 일정 안내</h3>
         <div class="meta">
@@ -359,15 +390,15 @@
       </div>
     </article>
 
-    <article class="card" data-p="tomorrow">
-      <label class="tick" title="완료 체크">
-        <input type="checkbox" data-id="wadiz" aria-label="와디즈 유소현 PD 유선 미팅 완료">
-        <span class="box"></span>
-      </label>
+    <article class="card" data-p="tomorrow" data-id="wadiz">
       <div class="body">
         <div class="head">
           <span class="badge tomorrow">내일 10:00 통화 제안</span>
           <span class="due">12/3 18:39 수신 · 회신 도착</span>
+          <div class="state-actions" role="group" aria-label="상태 변경">
+            <button class="st" type="button" data-act="hold" aria-pressed="false" title="보류로 표시"><span class="ico">⏸</span>보류</button>
+            <button class="st" type="button" data-act="done" aria-pressed="false" title="완료로 표시"><span class="ico">✓</span>완료</button>
+          </div>
         </div>
         <h3 class="title"><span class="who">와디즈 유소현 PD —</span> 12월 기프트위크·PD 컨설팅 유선 미팅</h3>
         <div class="meta">
@@ -376,7 +407,7 @@
         </div>
         <p class="note">18:37 회신 발송 → 18:39 <b>“내일(12/4) 오전 10시 유선 미팅 가능하실까요?”</b> 회신 도착. 시간 확정 답장 후 통화.</p>
         <div class="acts">
-          <a class="btn primary" href="mailto:sohyun.yoo@wadiz.kr?subject=Re%3A%20%EC%99%80%EB%94%94%EC%A6%88%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20%ED%98%91%EC%97%85%20%EC%A0%9C%EC%95%88%EB%93%9C%EB%A6%BD%EB%8B%88%EB%8B%A4.">✉️ 시간 확정 회신</a>
+          <a class="btn primary" href="mailto:sohyun.yoo@wadiz.kr?subject=Re%3A%20%EC%99%80%EB%94%94%EC%A6%88%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20%ED%98%91%EB%A0%A5%20%EC%A0%9C%EC%95%88%EB%93%9C%EB%A6%BD%EB%8B%88%EB%8B%A4.">✉️ 시간 확정 회신</a>
           <a class="btn call" href="tel:010-9275-0565">📞 010-9275-0565 전화</a>
           <a class="btn mail" href="https://mail.naver.com/v2/folders/0/all" target="_blank" rel="noopener">📧 네이버 메일 보기</a>
           <button class="btn copy" type="button" data-copy="유소현">🔍 검색어 복사</button>
@@ -394,15 +425,15 @@
       <span class="n">1건</span>
     </div>
 
-    <article class="card" data-p="next">
-      <label class="tick" title="완료 체크">
-        <input type="checkbox" data-id="cogpe" aria-label="코그페 판매전 정산 처리 완료">
-        <span class="box"></span>
-      </label>
+    <article class="card" data-p="next" data-id="cogpe">
       <div class="body">
         <div class="head">
           <span class="badge next">12/7 리마인더</span>
           <span class="due">12월 중 처리 · 1월 초 정산 예정</span>
+          <div class="state-actions" role="group" aria-label="상태 변경">
+            <button class="st" type="button" data-act="hold" aria-pressed="false" title="보류로 표시"><span class="ico">⏸</span>보류</button>
+            <button class="st" type="button" data-act="done" aria-pressed="false" title="완료로 표시"><span class="ico">✓</span>완료</button>
+          </div>
         </div>
         <h3 class="title"><span class="who">송도 현대아울렛 · 비전메이커 최준형 —</span> 26년 코그페 오프라인 판매전 정산</h3>
         <div class="meta">
@@ -427,14 +458,15 @@
       <span class="n">1건</span>
     </div>
 
-    <article class="card done-block" data-p="done">
-      <span class="tick" title="처리 완료" aria-hidden="true">
-        <span class="box box-done"></span>
-      </span>
+    <article class="card" data-p="done" data-id="msnet">
       <div class="body">
         <div class="head">
           <span class="badge done">발급 완료</span>
           <span class="due">12/1 15:19 국세청 홈택스 발급 확인</span>
+          <div class="state-actions" role="group" aria-label="상태 변경">
+            <button class="st" type="button" data-act="hold" aria-pressed="false" title="보류로 표시"><span class="ico">⏸</span>보류</button>
+            <button class="st" type="button" data-act="done" aria-pressed="true" title="완료로 표시"><span class="ico">✓</span>완료</button>
+          </div>
         </div>
         <h3 class="title"><span class="who">(주)미술넷커뮤니케이션 —</span> 11월 청구서 · 세금계산서 발급</h3>
         <div class="meta">
@@ -449,11 +481,13 @@
     </article>
   </section>
 
+  <div class="empty" id="empty" hidden></div>
+
 </main>
 
 <footer>
   메일 링크는 네이버 메일 <b>전체메일함</b>을 엽니다 · <b>검색어 복사</b> 후 네이버 메일 검색창에 붙여넣으면 해당 발신자/건의 메일을 바로 찾을 수 있습니다<br>
-  체크 상태는 이 브라우저에만 저장됩니다 (<code>localStorage</code>)
+  <b>보류</b>·<b>완료</b>는 이 브라우저에만 저장됩니다 (<code>localStorage</code>) · 같은 버튼을 다시 누르면 <b>할 일</b>로 돌아옵니다
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -461,61 +495,123 @@
 <script>
 (function(){
   var KEY = 'mailTodo::2026-12-03';
-  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
-  var boxes = Array.prototype.slice.call(document.querySelectorAll('.tick input'));
-  var bar   = document.getElementById('bar');
-  var count = document.getElementById('count');
-  var reset = document.getElementById('reset');
-  var toast = document.getElementById('toast');
-  var filterButtons = Array.prototype.slice.call(document.querySelectorAll('.filters button'));
-  var TOTAL = boxes.length;
-  var state = {};
-  var filter = 'all';
+  /* 자동으로 완료 상태로 시작하는 카드 */
+  var DEFAULT = { msnet:'done' };
 
-  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e) { state = {}; }
+  var cards   = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  var groups  = Array.prototype.slice.call(document.querySelectorAll('[data-group]'));
+  var bar     = document.getElementById('bar');
+  var count   = document.getElementById('count');
+  var reset   = document.getElementById('reset');
+  var toast   = document.getElementById('toast');
+  var empty   = document.getElementById('empty');
+  var filterButtons = Array.prototype.slice.call(document.querySelectorAll('.filters button'));
+  var TOTAL = cards.length;
+
+  var EMPTY_TEXT = {
+    todo:'할 일이 없습니다.',
+    hold:'보류한 항목이 없습니다.',
+    done:'완료한 항목이 없습니다.',
+    all:'항목이 없습니다.'
+  };
+
+  var state = {};
+  var filter = 'todo';
+
+  function load(){
+    var raw = {};
+    try { raw = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e) { raw = {}; }
+    state = {};
+    Object.keys(raw).forEach(function(k){
+      var v = raw[k];
+      /* 예전 형식(true/false 체크박스)도 '완료'로 이어받는다 */
+      if (v === true || v === 'done') state[k] = 'done';
+      else if (v === 'hold') state[k] = 'hold';
+      else if (v === 'todo') state[k] = 'todo';
+    });
+  }
+
+  function statusOf(id){
+    return state[id] || DEFAULT[id] || 'todo';
+  }
 
   function save(){
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {}
   }
 
-  function paint(){
-    var done = 0;
-    cards.forEach(function(card){
-      var box = card.querySelector('.tick input');
-      if (!box){ card.hidden = (filter === 'open'); return; }
-      var on = !!state[box.getAttribute('data-id')];
-      box.checked = on;
-      card.classList.toggle('is-done', on);
-      if (on) done++;
-      card.hidden = (filter === 'open' && on) || (filter === 'done' && !on);
-    });
-    count.innerHTML = '<b>' + done + '</b> / ' + TOTAL + ' 완료';
-    bar.style.width = (TOTAL ? (done / TOTAL * 100) : 0) + '%';
+  function setStatus(card, id, next){
+    if (statusOf(id) === next){
+      state[id] = 'todo';                 /* 같은 버튼을 다시 누르면 할 일로 복귀 */
+    } else {
+      state[id] = next;
+    }
+    save();
+    paint();
+    showToast(statusOf(id) === 'todo' ? '할 일로 되돌렸습니다'
+            : (statusOf(id) === 'hold' ? '보류로 옮겼습니다' : '완료로 옮겼습니다'));
   }
 
-  boxes.forEach(function(box){
-    box.addEventListener('change', function(){
-      state[box.getAttribute('data-id')] = box.checked;
-      save();
-      paint();
+  function paint(){
+    var n = { todo:0, hold:0, done:0, all:0 };
+
+    cards.forEach(function(card){
+      var id = card.getAttribute('data-id');
+      var st = statusOf(id);
+      n[st]++; n.all++;
+
+      card.classList.toggle('is-done', st === 'done');
+      card.classList.toggle('is-hold', st === 'hold');
+      card.hidden = (filter !== 'all' && filter !== st);
+
+      Array.prototype.slice.call(card.querySelectorAll('[data-act]')).forEach(function(b){
+        b.setAttribute('aria-pressed', String(b.getAttribute('data-act') === st));
+      });
+    });
+
+    groups.forEach(function(g){
+      var shown = g.querySelectorAll('.card:not([hidden])').length;
+      g.hidden = shown === 0;
+      var nEl = g.querySelector('.n');
+      if (nEl) nEl.textContent = shown + '건';
+    });
+
+    filterButtons.forEach(function(b){
+      var f = b.getAttribute('data-filter');
+      var c = b.querySelector('.cnt');
+      if (c) c.textContent = n[f];
+      b.setAttribute('aria-pressed', String(f === filter));
+    });
+
+    empty.hidden = n[filter] !== 0;
+    empty.textContent = EMPTY_TEXT[filter] || '';
+
+    count.innerHTML = '<b>' + n.done + '</b> / ' + TOTAL + ' 완료';
+    bar.style.width = (TOTAL ? (n.done / TOTAL * 100) : 0) + '%';
+  }
+
+  cards.forEach(function(card){
+    var id = card.getAttribute('data-id');
+    Array.prototype.slice.call(card.querySelectorAll('[data-act]')).forEach(function(btn){
+      btn.addEventListener('click', function(){
+        setStatus(card, id, btn.getAttribute('data-act'));
+      });
     });
   });
 
   filterButtons.forEach(function(btn){
     btn.addEventListener('click', function(){
       filter = btn.getAttribute('data-filter');
-      filterButtons.forEach(function(b){
-        b.setAttribute('aria-pressed', String(b === btn));
-      });
       paint();
     });
   });
 
   reset.addEventListener('click', function(){
-    if (!window.confirm('완료 체크를 모두 지울까요?')) return;
+    if (!window.confirm('보류·완료 상태를 모두 초기화할까요?\n(미술넷 처리 완료 건은 다시 완료로 표시됩니다)')) return;
     state = {};
     save();
+    filter = 'todo';
     paint();
+    showToast('상태를 초기화했습니다');
   });
 
   var toastTimer = null;
@@ -523,7 +619,7 @@
     toast.textContent = msg;
     toast.classList.add('on');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function(){ toast.classList.remove('on'); }, 1800);
+    toastTimer = setTimeout(function(){ toast.classList.remove('on'); }, 1600);
   }
 
   function copyText(text){
@@ -555,6 +651,7 @@
     });
   });
 
+  load();
   paint();
 })();
 </script>
