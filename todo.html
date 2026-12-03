@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>이메일 할 일 · 2026-12-03</title>
+<style>
+  :root{
+    --bg:#f4f5f7;
+    --bg-2:#eceef2;
+    --card:#ffffff;
+    --ink:#16181d;
+    --ink-2:#4b5058;
+    --ink-3:#848b95;
+    --line:#e3e6ea;
+    --today:#e5484d;
+    --tomorrow:#d97706;
+    --reply:#7c5cff;
+    --next:#0b7fd4;
+    --done:#2f9e6e;
+    --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -12px rgba(16,24,40,.18);
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101216;
+      --bg-2:#15181e;
+      --card:#191c22;
+      --ink:#eef0f4;
+      --ink-2:#b3b9c4;
+      --ink-3:#7d8592;
+      --line:#262a32;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:
+      radial-gradient(900px 400px at 12% -8%, rgba(11,127,212,.10), transparent 70%),
+      radial-gradient(700px 380px at 92% -12%, rgba(229,72,77,.10), transparent 70%),
+      var(--bg);
+    color:var(--ink);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:940px;margin:0 auto;padding:0 20px}
+
+  /* ── header ── */
+  header.top{
+    position:sticky;top:0;z-index:20;
+    background:color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter:saturate(180%) blur(14px);
+    -webkit-backdrop-filter:saturate(180%) blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .head-in{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:22px 0 14px}
+  .brand{display:flex;gap:12px;align-items:flex-start;min-width:0}
+  .mark{
+    flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
+    background:linear-gradient(145deg,#1f2937,#0b1220);color:#fff;font-size:18px;font-weight:800;
+    box-shadow:var(--shadow);
+  }
+  h1{font-size:19px;margin:0 0 2px;letter-spacing:-.02em}
+  .sub{margin:0;font-size:12.5px;color:var(--ink-3)}
+  .stamp{
+    flex:none;text-align:right;font-size:12px;color:var(--ink-2);
+    border:1px solid var(--line);background:var(--card);
+    padding:7px 11px;border-radius:999px;white-space:nowrap;
+  }
+  .stamp b{color:var(--ink);font-weight:700;letter-spacing:-.01em}
+
+  .bar-row{display:flex;align-items:center;gap:14px;padding:0 0 16px;flex-wrap:wrap}
+  .bar{flex:1 1 180px;height:7px;border-radius:99px;background:var(--bg-2);overflow:hidden;min-width:120px}
+  .bar > i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2f9e6e,#4cc38a);transition:width .35s ease}
+  .count{font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .count b{color:var(--ink)}
+  .spacer{flex:1}
+  .filters{display:flex;gap:2px;background:var(--bg-2);padding:3px;border-radius:10px}
+  .filters button{
+    appearance:none;border:0;background:transparent;color:var(--ink-3);
+    font:inherit;font-size:12px;font-weight:600;padding:5px 11px;border-radius:8px;cursor:pointer;
+  }
+  .filters button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(16,24,40,.10)}
+  .reset{
+    appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink-3);
+    font:inherit;font-size:12px;font-weight:600;padding:6px 11px;border-radius:9px;cursor:pointer;
+  }
+  .reset:hover{color:var(--ink);border-color:var(--ink-3)}
+
+  /* ── groups ── */
+  main{padding:26px 0 80px}
+  .group{margin:0 0 30px}
+  .group + .group{margin-top:34px}
+  .group-head{display:flex;align-items:baseline;gap:10px;margin:0 2px 12px}
+  .group-head h2{margin:0;font-size:14px;letter-spacing:-.01em}
+  .group-head .line{flex:1;height:1px;background:var(--line)}
+  .group-head .n{font-size:11.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;transform:translateY(-1px)}
+  .dot.today{background:var(--today)}
+  .dot.tomorrow{background:var(--tomorrow)}
+  .dot.reply{background:var(--reply)}
+  .dot.next{background:var(--next)}
+
+  /* ── card ── */
+  .card{
+    position:relative;display:grid;grid-template-columns:auto 1fr;gap:14px;
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px 18px 16px;box-shadow:var(--shadow);
+    transition:opacity .2s ease,transform .2s ease,border-color .2s ease;
+  }
+  .card + .card{margin-top:12px}
+  .card::before{
+    content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;
+    background:var(--next);opacity:.9;
+  }
+  .card[data-p="today"]::before{background:var(--today)}
+  .card[data-p="tomorrow"]::before{background:var(--tomorrow)}
+  .card[data-p="reply"]::before{background:var(--reply)}
+  .card[data-p="next"]::before{background:var(--next)}
+  .card:hover{border-color:color-mix(in srgb, var(--line) 40%, var(--ink-3))}
+
+  /* checkbox */
+  .tick{position:relative;flex:none;width:22px;height:22px;margin-top:1px;cursor:pointer}
+  .tick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+  .tick .box{
+    position:absolute;inset:0;border:1.8px solid #c8cdd6;border-radius:7px;background:var(--card);
+    transition:all .16s ease;display:grid;place-items:center;
+  }
+  .tick .box::after{
+    content:"";width:11px;height:6px;border-left:2.2px solid #fff;border-bottom:2.2px solid #fff;
+    transform:rotate(-45deg) scale(.4);opacity:0;transition:all .16s ease;margin-top:-2px;
+  }
+  .tick input:checked + .box{background:var(--done);border-color:var(--done)}
+  .tick input:checked + .box::after{opacity:1;transform:rotate(-45deg) scale(1)}
+  .tick input:focus-visible + .box{outline:2px solid var(--next);outline-offset:2px}
+
+  .body{min-width:0}
+  .head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .badge{
+    font-size:11px;font-weight:700;letter-spacing:.01em;padding:3px 8px;border-radius:6px;
+    white-space:nowrap;
+  }
+  .badge.today{color:#b4252a;background:color-mix(in srgb,var(--today) 13%,transparent)}
+  .badge.tomorrow{color:#9a5a00;background:color-mix(in srgb,var(--tomorrow) 15%,transparent)}
+  .badge.reply{color:#5b41d6;background:color-mix(in srgb,var(--reply) 14%,transparent)}
+  .badge.next{color:#0762a8;background:color-mix(in srgb,var(--next) 13%,transparent)}
+  .due{font-size:11.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+
+  .title{margin:0;font-size:15.5px;font-weight:700;letter-spacing:-.015em;line-height:1.4}
+  .title .who{font-weight:600;color:var(--ink-2)}
+
+  .meta{display:flex;flex-wrap:wrap;gap:4px 16px;margin:9px 0 0;font-size:12.5px;color:var(--ink-2)}
+  .meta .k{color:var(--ink-3);font-size:11.5px;margin-right:5px}
+  .meta a{color:inherit;text-decoration:none;border-bottom:1px solid transparent}
+  .meta a:hover{border-bottom-color:currentColor}
+
+  .note{
+    margin:11px 0 0;font-size:13.2px;color:var(--ink-2);
+    padding:10px 12px;background:var(--bg-2);border-radius:10px;
+  }
+  .note b{color:var(--ink);font-weight:700}
+
+  .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .btn{
+    display:inline-flex;align-items:center;gap:6px;text-decoration:none;
+    font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:9px;
+    border:1px solid var(--line);color:var(--ink-2);background:var(--card);
+    transition:all .15s ease;
+  }
+  .btn:hover{border-color:var(--ink-3);color:var(--ink);transform:translateY(-1px)}
+  .btn.primary{
+    background:linear-gradient(180deg,#1f2937,#111827);color:#fff;border-color:transparent;
+  }
+  .btn.primary:hover{opacity:.92}
+  .btn.call{background:color-mix(in srgb,var(--today) 10%,transparent);border-color:color-mix(in srgb,var(--today) 30%,transparent);color:#b4252a}
+
+  /* done / filter states */
+  .card.is-done{opacity:.5}
+  .card.is-done .title{text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:var(--ink-3)}
+  .card.is-done .badge{filter:grayscale(.5)}
+  .card[hidden]{display:none}
+
+  footer{text-align:center;font-size:11.5px;color:var(--ink-3);padding:0 0 40px}
+  footer code{background:var(--bg-2);padding:2px 6px;border-radius:5px;font-size:11px}
+
+  @media (max-width:600px){
+    .head-in{flex-direction:column;gap:10px}
+    .stamp{align-self:flex-start}
+    .bar-row{gap:10px}
+    .filters{order:3}
+    .card{padding:16px 14px 14px;gap:12px}
+    h1{font-size:17px}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap head-in">
+    <div class="brand">
+      <div class="mark">✓</div>
+      <div>
+        <h1>이메일 할 일</h1>
+        <p class="sub">최근 2주(11/19 ~ 12/3) 미회신·처리 필요 메일 7건</p>
+      </div>
+    </div>
+    <div class="stamp"><b>2026-12-03</b> 기준</div>
+  </div>
+  <div class="wrap bar-row">
+    <div class="bar"><i id="bar"></i></div>
+    <span class="count" id="count"><b>0</b> / 7 완료</span>
+    <span class="spacer"></span>
+    <div class="filters" role="group" aria-label="보기 필터">
+      <button data-filter="all" aria-pressed="true">전체</button>
+      <button data-filter="open" aria-pressed="false">미완료</button>
+      <button data-filter="done" aria-pressed="false">완료</button>
+    </div>
+    <button class="reset" id="reset">체크 초기화</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ───────── 오늘 ───────── -->
+  <section class="group" data-group>
+    <div class="group-head">
+      <span class="dot today"></span>
+      <h2>오늘 · 12월 3일 (목)</h2>
+      <span class="line"></span>
+      <span class="n">2건</span>
+    </div>
+
+    <article class="card" data-p="today">
+      <label class="tick" title="완료 체크">
+        <input type="checkbox" data-id="sgi" aria-label="SGI서울보증 통화 완료">
+        <span class="box"></span>
+      </label>
+      <div class="body">
+        <div class="head">
+          <span class="badge today">오늘 · 통화</span>
+          <span class="due">12/3 14:29 수신</span>
+        </div>
+        <h3 class="title">SGI서울보증 김소연 실장 통화/연락</h3>
+        <div class="meta">
+          <span><span class="k">발신</span>sgi서울보증 인보 &lt;<a href="mailto:inbo1121@naver.com">inbo1121@naver.com</a>&gt;</span>
+          <span><span class="k">연락처</span><a href="tel:010-5256-3480">010-5256-3480</a></span>
+        </div>
+        <p class="note">채권 매각으로 연체 내역이 조회되지 않는 건 관련 문의 — 통화 가능한 시간에 연락 요청.</p>
+        <div class="acts">
+          <a class="btn call" href="tel:010-5256-3480">📞 010-5256-3480 전화</a>
+          <a class="btn" href="mailto:inbo1121@naver.com?subject=%5B%EB%AC%B8%EC%9D%98%5D%20%EC%97%B0%EC%B2%B4%20%EB%82%B4%EC%97%AD%20%EC%A1%B0%ED%9A%8C%20%EA%B4%80%EB%A0%A8">✉️ 메일 보내기</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="card" data-p="today">
+      <label class="tick" title="완료 체크">
+        <input type="checkbox" data-id="ohmy" aria-label="오마이컴퍼니 설문 완료">
+        <span class="box"></span>
+      </label>
+      <div class="body">
+        <div class="head">
+          <span class="badge today">오늘 마감</span>
+          <span class="due">12/3 마감 · 약 10~15분</span>
+        </div>
+        <h3 class="title"><span class="who">오마이컴퍼니 김용옥 PM —</span> 소상공인 자금조달 지원 설문</h3>
+        <div class="meta">
+          <span><span class="k">발신</span>오마이컴퍼니/증권팀/김용옥 &lt;<a href="mailto:kim0292mj@ohmycompany.com">kim0292mj@ohmycompany.com</a>&gt;</span>
+        </div>
+        <p class="note">소진공 <b>우리동네</b> 참여기업 대상 설문 — 오늘(12/3)까지 제출.</p>
+        <div class="acts">
+          <a class="btn primary" href="https://forms.gle/g638nCULeuU9nb7X7" target="_blank" rel="noopener">📝 설문 참여하기</a>
+          <a class="btn" href="mailto:kim0292mj@ohmycompany.com">✉️ 메일 보내기</a>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ───────── 내일 ───────── -->
+  <section class="group" data-group>
+    <div class="group-head">
+      <span class="dot tomorrow"></span>
+      <h2>내일 · 12월 4일 (금)</h2>
+      <span class="line"></span>
+      <span class="n">2건</span>
+    </div>
+
+    <article class="card" data-p="tomorrow">
+      <label class="tick" title="완료 체크">
+        <input type="checkbox" data-id="itc" aria-label="ITC 굿즈 공모전 자료 제출 완료">
+        <span class="box"></span>
+      </label>
+      <div class="body">
+        <div class="head">
+          <span class="badge tomorrow">내일 마감</span>
+          <span class="due">12/4(금)까지</span>
+        </div>
+        <h3 class="title"><span class="who">인천교통공사 신찬울 대리 —</span> ITC 굿즈 공모전 온라인 시민투표 자료 제출</h3>
+        <div class="meta">
+          <span><span class="k">발신</span>신찬울 &lt;<a href="mailto:shincw11@ictr.or.kr">shincw11@ictr.or.kr</a>&gt;</span>
+        </div>
+        <p class="note"><b>제품 이미지 2장 + 설명자료</b>를 이메일로 제출.<br>
+          이후 일정 · 실물·PT 방문 제출 <b>12/14(월)</b> · 2차 최종심사 <b>12/16(수)</b></p>
+        <div class="acts">
+          <a class="btn primary" href="mailto:shincw11@ictr.or.kr?subject=ITC%20%EA%B5%BF%EC%A6%88%20%EA%B3%B5%EB%AA%A8%EC%A0%84%20%EC%98%A8%EB%9D%BC%EC%9D%B8%20%EC%8B%9C%EB%AF%BC%ED%88%AC%ED%91%9C%20%EC%9E%90%EB%A3%8C%20%EC%A0%9C%EC%B6%9C">✉️ 자료 제출 메일 작성</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="card" data-p="tomorrow">
+      <label class="tick" title="완료 체크">
+        <input type="checkbox" data-id="ito" aria-label="인천관광기업지원센터 안내 확인 및 회신 완료">
+        <span class="box"></span>
+      </label>
+      <div class="body">
+        <div class="head">
+          <span class="badge tomorrow">내일 안내 후 회신</span>
+          <span class="due">12/4(금) 오전 안내문 확인 → 회신</span>
+        </div>
+        <h3 class="title"><span class="who">인천관광기업지원센터 —</span> 2027 입주기업 발표심사 일정 안내</h3>
+        <div class="meta">
+          <span><span class="k">발신</span>인천관광기업지원센터 &lt;<a href="mailto:incheontourbiz@ito.or.kr">incheontourbiz@ito.or.kr</a>&gt;</span>
+        </div>
+        <p class="note">12/11(금) 발표 <b>13:40~15:40, 시간 변경 불가</b>. 대표자 불참 시 임직원 대리 발표 가능(<b>재직증명서·4대보험 명부</b> 필요).<br>
+          12/4(금) 오전 발송되는 세부 안내문을 확인한 뒤 회신 · PT 자료 제출 기한 <b>12/9(수)</b></p>
+        <div class="acts">
+          <a class="btn" href="mailto:incheontourbiz@ito.or.kr?subject=2027%20%EC%9E%85%EC%A3%BC%EA%B8%B0%EC%97%85%20%EB%B0%9C%ED%91%9C%EC%8B%AC%EC%82%AC%20%EA%B4%80%EB%A0%A8%20%ED%9A%8C%EC%8B%A0">✉️ 회신 메일 작성</a>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ───────── 회신 대기 ───────── -->
+  <section class="group" data-group>
+    <div class="group-head">
+      <span class="dot reply"></span>
+      <h2>회신 대기 · 기한 없음</h2>
+      <span class="line"></span>
+      <span class="n">1건</span>
+    </div>
+
+    <article class="card" data-p="reply">
+      <label class="tick" title="완료 체크">
+        <input type="checkbox" data-id="wadiz" aria-label="와디즈 유소현 PD 회신 완료">
+        <span class="box"></span>
+      </label>
+      <div class="body">
+        <div class="head">
+          <span class="badge reply">미회신</span>
+          <span class="due">11/24(화) 수신 · 9일 경과</span>
+        </div>
+        <h3 class="title"><span class="who">와디즈 유소현 PD —</span> 12월 기프트위크·PD 컨설팅 유선 미팅 문의</h3>
+        <div class="meta">
+          <span><span class="k">발신</span>유소현 &lt;<a href="mailto:sohyun.yoo@wadiz.kr">sohyun.yoo@wadiz.kr</a>&gt;</span>
+        </div>
+        <p class="note">11/23 회신 이후, <b>제품 설명 및 PD 컨설팅</b> 관련 유선 미팅 가능 여부에 대한 답장 대기 중.</p>
+        <div class="acts">
+          <a class="btn primary" href="mailto:sohyun.yoo@wadiz.kr?subject=Re%3A%20PD%20%EC%BB%A8%EC%84%A4%ED%8C%85%20%EB%B0%8F%20%EC%9C%A0%EC%84%A0%20%EB%AF%B8%ED%8C%85%20%EA%B4%80%EB%A0%A8">✉️ 회신 메일 작성</a>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ───────── 다음 주 ───────── -->
+  <section class="group" data-group>
+    <div class="group-head">
+      <span class="dot next"></span>
+      <h2>다음 주 · 12월 7일 ~ 10일</h2>
+      <span class="line"></span>
+      <span class="n">2건</span>
+    </div>
+
+    <article class="card" data-p="next">
+      <label class="tick" title="완료 체크">
+        <input type="checkbox" data-id="cogpe" aria-label="코그페 판매전 정산 처리 완료">
+        <span class="box"></span>
+      </label>
+      <div class="body">
+        <div class="head">
+          <span class="badge next">12/7 리마인더</span>
+          <span class="due">12월 중 처리 · 1월 초 정산 예정</span>
+        </div>
+        <h3 class="title"><span class="who">송도 현대아울렛 · 비전메이커 최준형 —</span> 26년 코그페 오프라인 판매전 정산</h3>
+        <div class="meta">
+          <span><span class="k">발신</span>최준형 &lt;<a href="mailto:shiningray22@naver.com">shiningray22@naver.com</a>&gt;</span>
+        </div>
+        <p class="note">매출 확인 후 12월 중 <a href="mailto:sujin100@empas.com">sujin100@empas.com</a>으로 <b>백화점 수수료 20% 제외</b> 세금계산서 발행 요청.</p>
+        <div class="acts">
+          <a class="btn" href="mailto:shiningray22@naver.com?subject=26%EB%85%84%20%EC%BD%94%EA%B7%B8%ED%8E%98%20%EC%98%A4%ED%94%84%EB%9D%BC%EC%9D%B8%20%ED%8C%90%EB%A7%A4%EC%A0%84%20%EC%A0%95%EC%82%B0%20%EA%B4%80%EB%A0%A8">✉️ 메일 보내기</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="card" data-p="next">
+      <label class="tick" title="완료 체크">
+        <input type="checkbox" data-id="misulnet" aria-label="미술넷 세금계산서 발급 완료">
+        <span class="box"></span>
+      </label>
+      <div class="body">
+        <div class="head">
+          <span class="badge next">12/10 마감</span>
+          <span class="due">12/10(목)까지</span>
+        </div>
+        <h3 class="title"><span class="who">(주)미술넷커뮤니케이션 —</span> 11월 청구서 확인 및 세금계산서 발급</h3>
+        <div class="meta">
+          <span><span class="k">발신</span>msn.msd.00@gmail.com &lt;<a href="mailto:msn.msd.00@gmail.com">msn.msd.00@gmail.com</a>&gt;</span>
+        </div>
+        <p class="note">첨부 <b>플러스프레스11월.pdf</b> 금액을 확인하고, 이상 없으면 12/10(목)까지 <b>11월 말일자</b>로 세금계산서 발급.</p>
+        <div class="acts">
+          <a class="btn" href="mailto:msn.msd.00@gmail.com?subject=11%EC%9B%94%20%EC%84%B8%EA%B8%88%EA%B3%84%EC%82%B0%EC%84%9C%20%EB%B0%9C%EA%B8%89%20%EA%B4%80%EB%A0%A8">✉️ 메일 보내기</a>
+        </div>
+      </div>
+    </article>
+  </section>
+
+</main>
+
+<footer>
+  체크 상태는 이 브라우저에만 저장됩니다 (<code>localStorage</code>)
+</footer>
+
+<script>
+(function(){
+  var KEY = 'mailTodo::2026-12-03';
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('.tick input'));
+  var bar   = document.getElementById('bar');
+  var count = document.getElementById('count');
+  var reset = document.getElementById('reset');
+  var filterButtons = Array.prototype.slice.call(document.querySelectorAll('.filters button'));
+  var TOTAL = boxes.length;
+  var state = {};
+  var filter = 'all';
+
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e) { state = {}; }
+
+  function save(){
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {}
+  }
+
+  function paint(){
+    var done = 0;
+    cards.forEach(function(card){
+      var box = card.querySelector('.tick input');
+      var on = !!state[box.getAttribute('data-id')];
+      box.checked = on;
+      card.classList.toggle('is-done', on);
+      if (on) done++;
+      card.hidden = (filter === 'open' && on) || (filter === 'done' && !on);
+    });
+    count.innerHTML = '<b>' + done + '</b> / ' + TOTAL + ' 완료';
+    bar.style.width = (TOTAL ? (done / TOTAL * 100) : 0) + '%';
+  }
+
+  boxes.forEach(function(box){
+    box.addEventListener('change', function(){
+      state[box.getAttribute('data-id')] = box.checked;
+      save();
+      paint();
+    });
+  });
+
+  filterButtons.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      filter = btn.getAttribute('data-filter');
+      filterButtons.forEach(function(b){
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
+      paint();
+    });
+  });
+
+  reset.addEventListener('click', function(){
+    if (!window.confirm('완료 체크를 모두 지울까요?')) return;
+    state = {};
+    save();
+    paint();
+  });
+
+  paint();
+})();
+</script>
+</body>
+</html>
