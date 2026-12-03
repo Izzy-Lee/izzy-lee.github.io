@@ -104,6 +104,7 @@
   .dot.tomorrow{background:var(--tomorrow)}
   .dot.reply{background:var(--reply)}
   .dot.next{background:var(--next)}
+  .dot.done{background:var(--done)}
 
   /* ── card ── */
   .card{
@@ -121,6 +122,7 @@
   .card[data-p="tomorrow"]::before{background:var(--tomorrow)}
   .card[data-p="reply"]::before{background:var(--reply)}
   .card[data-p="next"]::before{background:var(--next)}
+  .card[data-p="done"]::before{background:var(--done)}
   .card:hover{border-color:color-mix(in srgb, var(--line) 40%, var(--ink-3))}
 
   /* checkbox */
@@ -148,6 +150,7 @@
   .badge.tomorrow{color:#9a5a00;background:color-mix(in srgb,var(--tomorrow) 15%,transparent)}
   .badge.reply{color:#5b41d6;background:color-mix(in srgb,var(--reply) 14%,transparent)}
   .badge.next{color:#0762a8;background:color-mix(in srgb,var(--next) 13%,transparent)}
+  .badge.done{color:#1d7a55;background:color-mix(in srgb,var(--done) 14%,transparent)}
   .due{font-size:11.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 
   .title{margin:0;font-size:15.5px;font-weight:700;letter-spacing:-.015em;line-height:1.4}
@@ -169,7 +172,7 @@
     display:inline-flex;align-items:center;gap:6px;text-decoration:none;
     font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:9px;
     border:1px solid var(--line);color:var(--ink-2);background:var(--card);
-    transition:all .15s ease;
+    transition:all .15s ease;font-family:inherit;cursor:pointer;
   }
   .btn:hover{border-color:var(--ink-3);color:var(--ink);transform:translateY(-1px)}
   .btn.primary{
@@ -177,14 +180,27 @@
   }
   .btn.primary:hover{opacity:.92}
   .btn.call{background:color-mix(in srgb,var(--today) 10%,transparent);border-color:color-mix(in srgb,var(--today) 30%,transparent);color:#b4252a}
+  .btn.mail{background:#03c75a;border-color:#03c75a;color:#fff}
+  .btn.mail:hover{opacity:.92;border-color:#03c75a}
+  .btn.copy{background:var(--bg-2);border-color:var(--line)}
 
   /* done / filter states */
   .card.is-done{opacity:.5}
   .card.is-done .title{text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:var(--ink-3)}
   .card.is-done .badge{filter:grayscale(.5)}
+  .card.done-block{opacity:.8}
   .card[hidden]{display:none}
 
-  footer{text-align:center;font-size:11.5px;color:var(--ink-3);padding:0 0 40px}
+  .toast{
+    position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);
+    background:#111827;color:#fff;font-size:13px;font-weight:600;
+    padding:10px 16px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.3);
+    opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:50;
+    max-width:calc(100% - 40px);text-align:center;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  footer{text-align:center;font-size:11.5px;color:var(--ink-3);padding:0 0 40px;line-height:1.8}
   footer code{background:var(--bg-2);padding:2px 6px;border-radius:5px;font-size:11px}
 
   @media (max-width:600px){
@@ -205,14 +221,14 @@
       <div class="mark">✓</div>
       <div>
         <h1>이메일 할 일</h1>
-        <p class="sub">최근 2주(11/19 ~ 12/3) 미회신·처리 필요 메일 7건</p>
+        <p class="sub">최근 2주(11/19 ~ 12/3) 처리 필요 메일 6건 · 처리 완료 1건</p>
       </div>
     </div>
     <div class="stamp"><b>2026-12-03</b> 기준</div>
   </div>
   <div class="wrap bar-row">
     <div class="bar"><i id="bar"></i></div>
-    <span class="count" id="count"><b>0</b> / 7 완료</span>
+    <span class="count" id="count"><b>0</b> / 6 완료</span>
     <span class="spacer"></span>
     <div class="filters" role="group" aria-label="보기 필터">
       <button data-filter="all" aria-pressed="true">전체</button>
@@ -253,6 +269,8 @@
         <div class="acts">
           <a class="btn call" href="tel:010-5256-3480">📞 010-5256-3480 전화</a>
           <a class="btn" href="mailto:inbo1121@naver.com?subject=%5B%EB%AC%B8%EC%9D%98%5D%20%EC%97%B0%EC%B2%B4%20%EB%82%B4%EC%97%AD%20%EC%A1%B0%ED%9A%8C%20%EA%B4%80%EB%A0%A8">✉️ 메일 보내기</a>
+          <a class="btn mail" href="https://mail.naver.com/v2/folders/0/all" target="_blank" rel="noopener">📧 네이버 메일 보기</a>
+          <button class="btn copy" type="button" data-copy="sgi서울보증">🔍 검색어 복사</button>
         </div>
       </div>
     </article>
@@ -275,6 +293,8 @@
         <div class="acts">
           <a class="btn primary" href="https://forms.gle/g638nCULeuU9nb7X7" target="_blank" rel="noopener">📝 설문 참여하기</a>
           <a class="btn" href="mailto:kim0292mj@ohmycompany.com">✉️ 메일 보내기</a>
+          <a class="btn mail" href="https://mail.naver.com/v2/folders/0/all" target="_blank" rel="noopener">📧 네이버 메일 보기</a>
+          <button class="btn copy" type="button" data-copy="오마이컴퍼니 자금조달">🔍 검색어 복사</button>
         </div>
       </div>
     </article>
@@ -286,7 +306,7 @@
       <span class="dot tomorrow"></span>
       <h2>내일 · 12월 4일 (금)</h2>
       <span class="line"></span>
-      <span class="n">2건</span>
+      <span class="n">3건</span>
     </div>
 
     <article class="card" data-p="tomorrow">
@@ -307,6 +327,8 @@
           이후 일정 · 실물·PT 방문 제출 <b>12/14(월)</b> · 2차 최종심사 <b>12/16(수)</b></p>
         <div class="acts">
           <a class="btn primary" href="mailto:shincw11@ictr.or.kr?subject=ITC%20%EA%B5%BF%EC%A6%88%20%EA%B3%B5%EB%AA%A8%EC%A0%84%20%EC%98%A8%EB%9D%BC%EC%9D%B8%20%EC%8B%9C%EB%AF%BC%ED%88%AC%ED%91%9C%20%EC%9E%90%EB%A3%8C%20%EC%A0%9C%EC%B6%9C">✉️ 자료 제출 메일 작성</a>
+          <a class="btn mail" href="https://mail.naver.com/v2/folders/0/all" target="_blank" rel="noopener">📧 네이버 메일 보기</a>
+          <button class="btn copy" type="button" data-copy="신찬울">🔍 검색어 복사</button>
         </div>
       </div>
     </article>
@@ -329,37 +351,33 @@
           12/4(금) 오전 발송되는 세부 안내문을 확인한 뒤 회신 · PT 자료 제출 기한 <b>12/9(수)</b></p>
         <div class="acts">
           <a class="btn" href="mailto:incheontourbiz@ito.or.kr?subject=2027%20%EC%9E%85%EC%A3%BC%EA%B8%B0%EC%97%85%20%EB%B0%9C%ED%91%9C%EC%8B%AC%EC%82%AC%20%EA%B4%80%EB%A0%A8%20%ED%9A%8C%EC%8B%A0">✉️ 회신 메일 작성</a>
+          <a class="btn mail" href="https://mail.naver.com/v2/folders/0/all" target="_blank" rel="noopener">📧 네이버 메일 보기</a>
+          <button class="btn copy" type="button" data-copy="인천관광기업지원센터 발표 심사">🔍 검색어 복사</button>
         </div>
       </div>
     </article>
-  </section>
 
-  <!-- ───────── 회신 대기 ───────── -->
-  <section class="group" data-group>
-    <div class="group-head">
-      <span class="dot reply"></span>
-      <h2>회신 대기 · 기한 없음</h2>
-      <span class="line"></span>
-      <span class="n">1건</span>
-    </div>
-
-    <article class="card" data-p="reply">
+    <article class="card" data-p="tomorrow">
       <label class="tick" title="완료 체크">
-        <input type="checkbox" data-id="wadiz" aria-label="와디즈 유소현 PD 회신 완료">
+        <input type="checkbox" data-id="wadiz" aria-label="와디즈 유소현 PD 유선 미팅 완료">
         <span class="box"></span>
       </label>
       <div class="body">
         <div class="head">
-          <span class="badge reply">미회신</span>
-          <span class="due">11/24(화) 수신 · 9일 경과</span>
+          <span class="badge tomorrow">내일 10:00 통화 제안</span>
+          <span class="due">12/3 18:39 수신 · 회신 도착</span>
         </div>
-        <h3 class="title"><span class="who">와디즈 유소현 PD —</span> 12월 기프트위크·PD 컨설팅 유선 미팅 문의</h3>
+        <h3 class="title"><span class="who">와디즈 유소현 PD —</span> 12월 기프트위크·PD 컨설팅 유선 미팅</h3>
         <div class="meta">
           <span><span class="k">발신</span>유소현 &lt;<a href="mailto:sohyun.yoo@wadiz.kr">sohyun.yoo@wadiz.kr</a>&gt;</span>
+          <span><span class="k">연락처</span><a href="tel:010-9275-0565">010-9275-0565</a></span>
         </div>
-        <p class="note">11/23 회신 이후, <b>제품 설명 및 PD 컨설팅</b> 관련 유선 미팅 가능 여부에 대한 답장 대기 중.</p>
+        <p class="note">18:37 회신 발송 → 18:39 <b>“내일(12/4) 오전 10시 유선 미팅 가능하실까요?”</b> 회신 도착. 시간 확정 답장 후 통화.</p>
         <div class="acts">
-          <a class="btn primary" href="mailto:sohyun.yoo@wadiz.kr?subject=Re%3A%20PD%20%EC%BB%A8%EC%84%A4%ED%8C%85%20%EB%B0%8F%20%EC%9C%A0%EC%84%A0%20%EB%AF%B8%ED%8C%85%20%EA%B4%80%EB%A0%A8">✉️ 회신 메일 작성</a>
+          <a class="btn primary" href="mailto:sohyun.yoo@wadiz.kr?subject=Re%3A%20%EC%99%80%EB%94%94%EC%A6%88%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20%ED%98%91%EC%97%85%20%EC%A0%9C%EC%95%88%EB%93%9C%EB%A6%BD%EB%8B%88%EB%8B%A4.">✉️ 시간 확정 회신</a>
+          <a class="btn call" href="tel:010-9275-0565">📞 010-9275-0565 전화</a>
+          <a class="btn mail" href="https://mail.naver.com/v2/folders/0/all" target="_blank" rel="noopener">📧 네이버 메일 보기</a>
+          <button class="btn copy" type="button" data-copy="유소현">🔍 검색어 복사</button>
         </div>
       </div>
     </article>
@@ -371,7 +389,7 @@
       <span class="dot next"></span>
       <h2>다음 주 · 12월 7일 ~ 10일</h2>
       <span class="line"></span>
-      <span class="n">2건</span>
+      <span class="n">1건</span>
     </div>
 
     <article class="card" data-p="next">
@@ -391,27 +409,39 @@
         <p class="note">매출 확인 후 12월 중 <a href="mailto:sujin100@empas.com">sujin100@empas.com</a>으로 <b>백화점 수수료 20% 제외</b> 세금계산서 발행 요청.</p>
         <div class="acts">
           <a class="btn" href="mailto:shiningray22@naver.com?subject=26%EB%85%84%20%EC%BD%94%EA%B7%B8%ED%8E%98%20%EC%98%A4%ED%94%84%EB%9D%BC%EC%9D%B8%20%ED%8C%90%EB%A7%A4%EC%A0%84%20%EC%A0%95%EC%82%B0%20%EA%B4%80%EB%A0%A8">✉️ 메일 보내기</a>
+          <a class="btn mail" href="https://mail.naver.com/v2/folders/0/all" target="_blank" rel="noopener">📧 네이버 메일 보기</a>
+          <button class="btn copy" type="button" data-copy="최준형">🔍 검색어 복사</button>
         </div>
       </div>
     </article>
+  </section>
 
-    <article class="card" data-p="next">
-      <label class="tick" title="완료 체크">
-        <input type="checkbox" data-id="misulnet" aria-label="미술넷 세금계산서 발급 완료">
-        <span class="box"></span>
+  <!-- ───────── 처리 완료 ───────── -->
+  <section class="group" data-group>
+    <div class="group-head">
+      <span class="dot done"></span>
+      <h2>처리 완료</h2>
+      <span class="line"></span>
+      <span class="n">1건</span>
+    </div>
+
+    <article class="card done-block" data-p="done">
+      <label class="tick" title="처리 완료">
+        <span class="box" style="background:var(--done);border-color:var(--done)"></span>
       </label>
       <div class="body">
         <div class="head">
-          <span class="badge next">12/10 마감</span>
-          <span class="due">12/10(목)까지</span>
+          <span class="badge done">발급 완료</span>
+          <span class="due">12/1 15:19 국세청 홈택스 발급 확인</span>
         </div>
-        <h3 class="title"><span class="who">(주)미술넷커뮤니케이션 —</span> 11월 청구서 확인 및 세금계산서 발급</h3>
+        <h3 class="title"><span class="who">(주)미술넷커뮤니케이션 —</span> 11월 청구서 · 세금계산서 발급</h3>
         <div class="meta">
-          <span><span class="k">발신</span>msn.msd.00@gmail.com &lt;<a href="mailto:msn.msd.00@gmail.com">msn.msd.00@gmail.com</a>&gt;</span>
+          <span><span class="k">발신</span>msn.msd.00@gmail.com</span>
         </div>
-        <p class="note">첨부 <b>플러스프레스11월.pdf</b> 금액을 확인하고, 이상 없으면 12/10(목)까지 <b>11월 말일자</b>로 세금계산서 발급.</p>
+        <p class="note">11/30 청구서(<b>플러스프레스11월.pdf</b>) 수신 → <b>12/1 국세청 홈택스에서 (주)플러스프레스 → (주)미술넷커뮤니케이션 전자세금계산서 발급 완료</b>(발급일자 2026-12-01).</p>
         <div class="acts">
-          <a class="btn" href="mailto:msn.msd.00@gmail.com?subject=11%EC%9B%94%20%EC%84%B8%EA%B8%88%EA%B3%84%EC%82%B0%EC%84%9C%20%EB%B0%9C%EA%B8%89%20%EA%B4%80%EB%A0%A8">✉️ 메일 보내기</a>
+          <a class="btn mail" href="https://mail.naver.com/v2/folders/0/all" target="_blank" rel="noopener">📧 네이버 메일 보기</a>
+          <button class="btn copy" type="button" data-copy="미술넷커뮤니케이션">🔍 검색어 복사</button>
         </div>
       </div>
     </article>
@@ -420,8 +450,11 @@
 </main>
 
 <footer>
+  메일 링크는 네이버 메일 <b>전체메일함</b>을 엽니다 · <b>검색어 복사</b> 후 네이버 메일 검색창에 붙여넣으면 해당 발신자/건의 메일을 바로 찾을 수 있습니다<br>
   체크 상태는 이 브라우저에만 저장됩니다 (<code>localStorage</code>)
 </footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function(){
@@ -431,6 +464,7 @@
   var bar   = document.getElementById('bar');
   var count = document.getElementById('count');
   var reset = document.getElementById('reset');
+  var toast = document.getElementById('toast');
   var filterButtons = Array.prototype.slice.call(document.querySelectorAll('.filters button'));
   var TOTAL = boxes.length;
   var state = {};
@@ -446,6 +480,7 @@
     var done = 0;
     cards.forEach(function(card){
       var box = card.querySelector('.tick input');
+      if (!box){ return; }
       var on = !!state[box.getAttribute('data-id')];
       box.checked = on;
       card.classList.toggle('is-done', on);
@@ -479,6 +514,43 @@
     state = {};
     save();
     paint();
+  });
+
+  var toastTimer = null;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove('on'); }, 1800);
+  }
+
+  function copyText(text){
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        showToast('검색어 복사됨 · ' + text);
+      }).catch(function(){ fallbackCopy(text); });
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'absolute';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('검색어 복사됨 · ' + text); }
+    catch(e) { window.prompt('아래 검색어를 복사해 네이버 메일에서 검색하세요', text); }
+    document.body.removeChild(ta);
+  }
+
+  Array.prototype.slice.call(document.querySelectorAll('[data-copy]')).forEach(function(btn){
+    btn.addEventListener('click', function(){
+      copyText(btn.getAttribute('data-copy'));
+    });
   });
 
   paint();
