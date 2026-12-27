@@ -2,8 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>이메일 할 일 · 2026-12-27</title>
 <style>
   :root{
@@ -105,6 +105,8 @@
     font:inherit;font-size:12px;font-weight:600;padding:6px 11px;border-radius:9px;cursor:pointer;
   }
   .reset:hover{color:var(--ink);border-color:var(--ink-3)}
+  .reset.primary{color:#1f7a53;border-color:#bfe3d1;background:#effaf4}
+  .reset.primary:hover{filter:brightness(.97)}
 
   /* ── groups ── */
   main{padding:26px 0 80px}
@@ -268,6 +270,7 @@
       <button type="button" data-filter="done" aria-pressed="false">완료 <b class="cnt">20</b></button>
       <button type="button" data-filter="all" aria-pressed="false">전체 <b class="cnt">39</b></button>
     </div>
+    <button class="reset primary" id="copyState" type="button">완료·보류 복사</button>
     <button class="reset" id="reset" type="button">상태 초기화</button>
   </div>
 </header>
@@ -1247,14 +1250,14 @@
 
 <footer>
   메일 링크는 네이버 메일 <b>전체메일함</b>을 엽니다 · <b>검색어 복사</b> 후 네이버 메일 검색창에 붙여넣으면 해당 발신자/건의 메일을 바로 찾을 수 있습니다<br>
-  <b>보류</b>·<b>완료</b>는 이 브라우저에만 저장됩니다 (<code>localStorage</code>) · 같은 버튼을 다시 누르면 <b>할 일</b>로 돌아옵니다
+  <b>보류</b>·<b>완료</b>는 이 브라우저에 날짜가 바뀌어도 계속 유지됩니다 (<code>localStorage</code>) · <b>완료·보류 복사</b>로 누른 내역을 복사해 채팅에 붙여넣으면 에이블이 페이지에 반영합니다
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function(){
-  var KEY = 'mailTodo::2026-12-27';
+  var KEY = 'mailTodo::v1';
   /* 자동으로 완료 상태로 시작하는 카드 */
   var DEFAULT = { msnet:'done', wadiz:'done', hrpark:'done', dongbu:'done', itc:'done', ito:'done', aischool:'done', lifecert:'done', qriusip:'done', redbricks:'done', alphamall:'done', qriusip_tax:'done', ccei:'done', hwabang_20261210:'done', hwabang_ip:'done', innopay:'done', juan_cert:'done', itc2:'done', aischool_cert:'done', gwangalli_tax:'done' };
 
@@ -1262,6 +1265,7 @@
   var groups  = Array.prototype.slice.call(document.querySelectorAll('[data-group]'));
   var bar     = document.getElementById('bar');
   var count   = document.getElementById('count');
+  var copyStateBtn = document.getElementById('copyState');
   var reset   = document.getElementById('reset');
   var toast   = document.getElementById('toast');
   var empty   = document.getElementById('empty');
@@ -1280,7 +1284,27 @@
 
   function load(){
     var raw = {};
-    try { raw = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e) { raw = {}; }
+    try {
+      var saved = localStorage.getItem(KEY);
+      if (saved){
+        raw = JSON.parse(saved) || {};
+      } else {
+        /* 이전 날짜별 키(mailTodo::YYYY-MM-DD)에서 가장 최근 기록 이어받기 */
+        var oldKeys = [];
+        for (var i = 0; i < localStorage.length; i++){
+          var lk = localStorage.key(i);
+          if (lk && lk.indexOf('mailTodo::20') === 0) oldKeys.push(lk);
+        }
+        oldKeys.sort().reverse();
+        for (var j = 0; j < oldKeys.length; j++){
+          var candidate = JSON.parse(localStorage.getItem(oldKeys[j]) || '{}') || {};
+          if (Object.keys(candidate).length > 0){
+            raw = candidate;
+            break;
+          }
+        }
+      }
+    } catch(e) { raw = {}; }
     state = {};
     Object.keys(raw).forEach(function(k){
       var v = raw[k];
@@ -1289,6 +1313,7 @@
       else if (v === 'hold') state[k] = 'hold';
       else if (v === 'todo') state[k] = 'todo';
     });
+    if (Object.keys(state).length > 0) save();
   }
 
   function statusOf(id){
@@ -1365,6 +1390,42 @@
     });
   });
 
+  function titleOf(card){
+    var h = card.querySelector('h3');
+    return h ? h.textContent.replace(/\s+/g, ' ').trim() : '';
+  }
+
+  function buildStateText(){
+    var doneList = [], holdList = [], todoList = [];
+    cards.forEach(function(card){
+      var id = card.getAttribute('data-id');
+      var def = DEFAULT[id] || 'todo';
+      var cur = statusOf(id);
+      if (cur === def) return;
+      var line = '- ' + id + ' · ' + titleOf(card);
+      if (cur === 'done') doneList.push(line);
+      else if (cur === 'hold') holdList.push(line);
+      else todoList.push(line);
+    });
+    var parts = [];
+    if (doneList.length) parts.push('[완료]\n' + doneList.join('\n'));
+    if (holdList.length) parts.push('[보류]\n' + holdList.join('\n'));
+    if (todoList.length) parts.push('[할 일로 복귀]\n' + todoList.join('\n'));
+    if (!parts.length) return '';
+    return '할 일 페이지 상태 반영해줘:\n' + parts.join('\n\n');
+  }
+
+  if (copyStateBtn){
+    copyStateBtn.addEventListener('click', function(){
+      var msg = buildStateText();
+      if (!msg){
+        showToast('직접 표시한 완료·보류 항목이 아직 없습니다');
+        return;
+      }
+      copyText(msg, '완료·보류 내역 복사됨! 채팅에 붙여넣어 주세요');
+    });
+  }
+
   reset.addEventListener('click', function(){
     if (!window.confirm('보류·완료 상태를 모두 초기화할까요?\n(처리 완료 건은 다시 완료로 표시됩니다)')) return;
     state = {};
@@ -1382,17 +1443,18 @@
     toastTimer = setTimeout(function(){ toast.classList.remove('on'); }, 1600);
   }
 
-  function copyText(text){
+  function copyText(text, toastMsg){
+    var msg = toastMsg || ('검색어 복사됨 · ' + text);
     if (navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(text).then(function(){
-        showToast('검색어 복사됨 · ' + text);
-      }).catch(function(){ fallbackCopy(text); });
+        showToast(msg);
+      }).catch(function(){ fallbackCopy(text, msg); });
     } else {
-      fallbackCopy(text);
+      fallbackCopy(text, msg);
     }
   }
 
-  function fallbackCopy(text){
+  function fallbackCopy(text, toastMsg){
     var ta = document.createElement('textarea');
     ta.value = text;
     ta.setAttribute('readonly', '');
@@ -1400,8 +1462,8 @@
     ta.style.left = '-9999px';
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); showToast('검색어 복사됨 · ' + text); }
-    catch(e) { window.prompt('아래 검색어를 복사해 네이버 메일에서 검색하세요', text); }
+    try { document.execCommand('copy'); showToast(toastMsg || ('검색어 복사됨 · ' + text)); }
+    catch(e) { window.prompt('아래 내용을 복사해 주세요', text); }
     document.body.removeChild(ta);
   }
 
